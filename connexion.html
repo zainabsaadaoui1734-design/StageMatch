@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connectez-vous à votre espace StageMatch pour gérer vos offres, candidatures ou étudiants selon votre profil et suivre vos démarches en ligne.">
+  <title>Connexion StageMatch | Accès à votre espace personnel</title>
+  <link rel="icon" href="assets/stagematch-icon-warm.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/supabase-stagematch.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body class="signup-page">
+  <header class="topbar signup-topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/stagematch-icon-warm.png" alt="">
+      <span>Stage<span class="brand-accent">Match</span></span>
+    </a>
+    <a class="switch-link" href="index.html">← Accueil</a>
+  </header>
+
+  <main class="signup-layout login-layout">
+    <aside class="signup-aside">
+      <img class="signup-logo" src="assets/stagematch-icon-warm.png" alt="Logo StageMatch">
+      <div class="eyebrow">BON RETOUR SUR STAGEMATCH</div>
+      <h1>Connectez-vous à votre <br><span class="gradient-text">espace StageMatch.</span></h1>
+      <p>Retrouvez vos offres, vos candidatures ou le suivi de vos étudiants dans l'espace correspondant à votre profil.</p>
+      <div class="signup-steps">
+        <span class="step-number">01</span>
+        <span>Connectez-vous</span>
+        <span class="step-line"></span>
+        <span class="step-number step-muted">02</span>
+        <span>Continuez votre parcours</span>
+      </div>
+    </aside>
+
+    <section class="signup-card">
+      <div class="eyebrow">VOTRE ESPACE STAGEMATCH</div>
+      <h2>Connexion</h2>
+      <p>Entrez les informations de votre compte.</p>
+      <form id="login-form" novalidate>
+        <div class="login-fields">
+          <label>Adresse e-mail
+            <input type="email" name="email" autocomplete="email" required placeholder="vous@exemple.tn">
+          </label>
+          <label>Mot de passe
+            <input type="password" name="password" autocomplete="current-password" required placeholder="Votre mot de passe">
+          </label>
+        </div>
+        <p class="login-info" id="login-info" role="status" hidden></p>
+        <button type="submit" class="primary-button signup-submit">Se connecter <span>→</span></button>
+        <p class="form-note">La connexion réelle utilise Supabase après configuration des valeurs publiques dans js/supabase-config.js.</p>
+      </form>
+      <div class="signup-switch">
+        <span>Vous n’avez pas encore de compte ? <a href="espaces.html">Créer un compte</a></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 StageMatch</span>
+    <a href="espaces.html">Choisir un espace</a>
+  </footer>
+</body>
+</html>

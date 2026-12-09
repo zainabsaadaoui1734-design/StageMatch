@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Découvrez l'assistant de démonstration StageMatch : des conseils préparés pour votre CV, lettre de motivation, entretien et recherche de stage.">
+  <title>Assistant de candidature pour votre stage | StageMatch</title>
+  <link rel="icon" href="assets/stagematch-icon-warm.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/learning.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="js/supabase-config.js"></script><script defer src="js/supabase-stagematch.js"></script><script defer src="js/app.js"></script>
+</head>
+<body class="home-page learning-page">
+  <header class="home-header">
+    <a class="brand" href="index.html"><img src="assets/stagematch-icon-warm.png" alt=""><span>Stage<span class="brand-accent">Match</span></span></a>
+    <nav class="home-nav" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a><a href="etudiant.html">Offres de stage</a><a href="conseils.html">Conseils & formations</a><a class="learning-active" href="assistant.html">Assistant IA</a>
+    </nav>
+    <div class="home-account-actions"><a class="home-login-link" href="connexion.html">Connexion</a><a class="primary-button home-signup" href="espaces.html">Créer un compte <span>↗</span></a></div>
+  </header>
+  <aside class="demo-notice" role="note"><strong>Démonstration</strong><span>Les offres, profils, chiffres et interactions affichés ici sont des exemples de maquette. Ils ne représentent pas des comptes, candidatures ou partenaires vérifiés.</span></aside>
+
+  <main class="learning-layout assistant-layout">
+    <section class="assistant-intro">
+      <div class="home-eyebrow"><span></span> VOTRE GUIDE STAGEMATCH</div>
+      <h1>Préparez votre candidature de stage <span>pas à pas.</span></h1>
+      <p>Cet assistant de démonstration propose des conseils préparés dans le navigateur pour vous aider à travailler votre CV, votre lettre de motivation et vos entretiens.</p>
+    </section>
+
+    <section class="assistant-shell" aria-label="Discussion avec l’assistant StageMatch">
+      <aside class="assistant-sidebar">
+        <span class="assistant-avatar">SM</span>
+        <h2>Assistant StageMatch</h2>
+        <p>Choisissez une question pour commencer. Vous pouvez aussi écrire la vôtre.</p>
+        <div class="assistant-prompt-list">
+          <button type="button" class="prompt-chip" data-prompt="Comment améliorer mon CV pour un stage ?">Comment améliorer mon CV ? <span>↗</span></button>
+          <button type="button" class="prompt-chip" data-prompt="Comment écrire une lettre de motivation ?">Aide pour ma lettre <span>↗</span></button>
+          <button type="button" class="prompt-chip" data-prompt="Comment me préparer à un entretien ?">Préparer un entretien <span>↗</span></button>
+          <button type="button" class="prompt-chip" data-prompt="Quelles formations gratuites me conseillez-vous ?">Trouver une formation <span>↗</span></button>
+        </div>
+        <a class="assistant-resource-link" href="conseils.html">Voir les conseils et formations <span>→</span></a>
+      </aside>
+      <div class="assistant-chat">
+        <div class="chat-header"><span class="chat-status-dot"></span><div><strong>Votre conversation</strong><small>Un espace pour préparer votre candidature</small></div><span class="chat-demo-badge">DÉMO</span></div>
+        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+          <div class="chat-message assistant-message"><span class="message-avatar">SM</span><p>Bonjour ! Je peux vous donner des conseils généraux sur votre CV, votre lettre de motivation, l’entretien ou les formations. Par quoi voulez-vous commencer ?</p></div>
+        </div>
+        <form class="chat-composer" id="assistant-form">
+          <label class="visually-hidden" for="assistant-message">Votre question</label>
+          <textarea id="assistant-message" name="message" rows="2" placeholder="Écrivez votre question ici…" required></textarea>
+          <button type="submit" class="primary-button chat-send" aria-label="Envoyer la question">Envoyer <span>↑</span></button>
+        </form>
+        <p class="chat-disclaimer">Prototype de démonstration : les réponses sont préparées dans le navigateur. Aucune IA ne lit vos fichiers ou messages et rien n’est envoyé à un serveur.</p>
+      </div>
+    </section>
+
+    <section class="assistant-next-step"><div><div class="home-eyebrow">LA SUITE DE VOTRE PARCOURS</div><h2>Une compétence vous manque ?</h2><p>Parcourez des ressources de démonstration ; vérifiez les tarifs, certificats et disponibilités sur les sites officiels.</p></div><a class="primary-button" href="conseils.html#courses">Trouver une formation <span>→</span></a></section>
+  </main>
+
+  <footer class="learning-footer"><a class="brand" href="index.html"><img src="assets/stagematch-icon-warm.png" alt=""><span>Stage<span class="brand-accent">Match</span></span></a><nav aria-label="Liens de pied de page"><a href="index.html">Accueil</a><a href="etudiant.html">Offres</a><a href="conseils.html">Conseils & formations</a><a href="mailto:contact@stagematch.tn">Contact</a></nav><span>© 2026 StageMatch</span></footer>
+</body>
+</html>

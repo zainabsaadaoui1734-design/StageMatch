@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conseils pratiques et formations en ligne pour préparer votre candidature de stage et développer les compétences recherchées par les entreprises.">
+  <title>Conseils et formations pour votre stage | StageMatch</title>
+  <link rel="icon" href="assets/stagematch-icon-warm.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/learning.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="js/supabase-config.js"></script><script defer src="js/supabase-stagematch.js"></script><script defer src="js/app.js"></script>
+</head>
+<body class="home-page learning-page">
+  <header class="home-header">
+    <a class="brand" href="index.html"><img src="assets/stagematch-icon-warm.png" alt=""><span>Stage<span class="brand-accent">Match</span></span></a>
+    <nav class="home-nav" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a><a href="etudiant.html">Offres de stage</a><a class="learning-active" href="conseils.html">Conseils & formations</a><a href="assistant.html">Assistant IA</a>
+    </nav>
+    <div class="home-account-actions"><a class="home-login-link" href="connexion.html">Connexion</a><a class="primary-button home-signup" href="espaces.html">Créer un compte <span>↗</span></a></div>
+  </header>
+  <aside class="demo-notice" role="note"><strong>Démonstration</strong><span>Les offres, profils, chiffres et interactions affichés ici sont des exemples de maquette. Ils ne représentent pas des comptes, candidatures ou partenaires vérifiés.</span></aside>
+
+  <main class="learning-layout">
+    <section class="learning-hero">
+      <div>
+        <div class="home-eyebrow"><span></span> CONSEILS & FORMATIONS</div>
+        <h1>Conseils et formations pour <span>votre candidature de stage.</span></h1>
+        <p>Préparez votre candidature avec des conseils concrets, des formations en ligne et des repères sur les compétences recherchées dans les offres de stage.</p>
+        <div class="learning-hero-actions"><a class="primary-button" href="#courses">Découvrir les formations <span>→</span></a><a class="secondary-button" href="assistant.html">Demander conseil à l’assistant ↗</a></div>
+      </div>
+      <aside class="learning-hero-note"><span class="learning-note-icon">✦</span><div><strong>Un conseil pour commencer</strong><p>Choisissez une compétence demandée dans une offre qui vous intéresse, puis cherchez une formation qui vous aide à la pratiquer.</p></div></aside>
+    </section>
+
+    <section class="guide-section" id="guides" aria-labelledby="guide-title">
+      <div class="learning-section-heading"><div><div class="home-eyebrow">LES BASES POUR POSTULER</div><h2 id="guide-title">Conseils utiles pour votre candidature</h2></div><a class="learning-text-link" href="assistant.html">Poser une question ↗</a></div>
+      <div class="guide-grid">
+        <article class="guide-card"><span class="guide-icon">CV</span><span class="guide-label">VOTRE PROFIL</span><h3>Un CV clair et facile à lire</h3><p>Présentez vos études, projets et compétences en lien avec le stage. Décrivez ce que vous avez réalisé, même dans un projet universitaire.</p><a href="assistant.html" class="learning-text-link">Demander des conseils CV ↗</a></article>
+        <article class="guide-card"><span class="guide-icon">✉</span><span class="guide-label">VOTRE MESSAGE</span><h3>Une motivation personnalisée</h3><p>Expliquez pourquoi cette offre vous intéresse et ce que vous souhaitez apprendre. Quelques phrases précises valent mieux qu’un texte générique.</p><a href="assistant.html" class="learning-text-link">Préparer mon message ↗</a></article>
+        <article class="guide-card"><span class="guide-icon">↗</span><span class="guide-label">VOTRE ENTRETIEN</span><h3>Se préparer à rencontrer l’équipe</h3><p>Relisez l’offre, préparez un exemple de projet et pensez à une ou deux questions à poser à l’entreprise.</p><a href="assistant.html" class="learning-text-link">M’entraîner avec l’assistant ↗</a></article>
+      </div>
+    </section>
+
+    <section class="course-section" id="courses" aria-labelledby="course-title">
+      <div class="learning-section-heading course-heading"><div><div class="home-eyebrow">APPRENDRE À VOTRE RYTHME</div><h2 id="course-title">Formations recommandées</h2><p>Exemples de ressources pour renforcer votre profil. Vérifiez les conditions sur la plateforme avant de vous inscrire.</p></div><a class="learning-text-link" href="etudiant.html">Voir les offres de stage ↗</a></div>
+      <div class="recommendation-box"><div><span class="recommendation-icon">✦</span><span><strong>Suggestions selon une compétence</strong><small>Choisissez un domaine pour voir les ressources correspondantes.</small></span></div><label class="visually-hidden" for="course-skill">Choisir une compétence</label><select id="course-skill"><option value="all">Tous les domaines</option><option value="web">Développement web</option><option value="python">Programmation Python</option></select></div>
+      <div class="course-filters" role="group" aria-label="Filtrer par tarif">
+        <button type="button" class="course-filter is-active" data-cost-filter="all" aria-pressed="true">Toutes</button>
+        <button type="button" class="course-filter" data-cost-filter="verify" aria-pressed="false">Tarif à vérifier</button>
+      </div>
+      <div class="course-grid" id="course-grid">
+        <article class="course-card" data-cost="verify" data-skill="web">
+          <div class="course-card-top"><span class="course-platform">freeCodeCamp</span><span class="course-price verify-price">Exemple · tarif à vérifier</span></div><span class="course-category">DÉVELOPPEMENT WEB</span><h3>Responsive Web Design</h3><p>Apprenez les bases HTML et CSS, les formulaires et la création de pages adaptées au mobile.</p><div class="course-meta"><span>Débutant</span><span>À votre rythme</span></div><a href="https://www.freecodecamp.org/learn/" target="_blank" rel="noopener noreferrer" class="course-link">Voir la formation ↗</a>
+        </article>
+        <article class="course-card" data-cost="verify" data-skill="python">
+          <div class="course-card-top"><span class="course-platform">FUN-MOOC</span><span class="course-price verify-price">Exemple · tarif à vérifier</span></div><span class="course-category">PROGRAMMATION PYTHON</span><h3>Python : des fondamentaux aux concepts avancés</h3><p>Un cours en français pour apprendre à programmer en Python et pratiquer les bases du langage.</p><div class="course-meta"><span>9 semaines</span><span>En français</span></div><a href="https://www.fun-mooc.fr/fr/cours/python-3-des-fondamentaux-aux-concepts-avances-du-langage/" target="_blank" rel="noopener noreferrer" class="course-link">Voir la formation ↗</a>
+        </article>
+        <article class="course-card" data-cost="verify" data-skill="web">
+          <div class="course-card-top"><span class="course-platform">Coursera</span><span class="course-price verify-price">Exemple · tarif à vérifier</span></div><span class="course-category">DÉVELOPPEMENT WEB</span><h3>Parcours de développement web</h3><p>Comparez des cours et parcours de différents niveaux pour approfondir le développement web.</p><div class="course-meta"><span>Plusieurs niveaux</span><span>À distance</span></div><a href="https://www.coursera.org/courses?query=Web+development" target="_blank" rel="noopener noreferrer" class="course-link">Explorer les cours ↗</a>
+        </article>
+      </div>
+      <p class="course-footnote">* Le prix et le certificat dépendent du cours choisi. Certaines plateformes proposent un aperçu gratuit ou une aide financière. Les offres et dates d’inscription peuvent changer.</p>
+      <div id="course-empty" class="course-empty" hidden>Aucune formation ne correspond à ces filtres.</div>
+    </section>
+  </main>
+
+  <footer class="learning-footer"><a class="brand" href="index.html"><img src="assets/stagematch-icon-warm.png" alt=""><span>Stage<span class="brand-accent">Match</span></span></a><nav aria-label="Liens de pied de page"><a href="index.html">Accueil</a><a href="etudiant.html">Offres</a><a href="assistant.html">Assistant IA</a><a href="mailto:contact@stagematch.tn">Contact</a></nav><span>© 2026 StageMatch</span></footer>
+</body>
+</html>

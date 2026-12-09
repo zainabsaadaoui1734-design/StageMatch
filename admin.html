@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Administration sécurisée de StageMatch.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration — StageMatch</title>
+  <link rel="icon" href="assets/stagematch-icon-warm.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/supabase-stagematch.js"></script>
+  <script defer src="js/admin.js"></script>
+</head>
+<body class="admin-page">
+  <header class="app-header admin-header">
+    <a class="brand" href="index.html"><img src="assets/stagematch-icon-warm.png" alt=""><span>Stage<span class="brand-accent">Match</span></span></a>
+    <div class="admin-header-actions"><span id="admin-user-label">Administration</span><button id="admin-signout" class="text-link" type="button">Déconnexion</button></div>
+  </header>
+  <main class="admin-shell">
+    <section class="admin-intro">
+      <div><div class="eyebrow">ESPACE PRIVÉ</div><h1>Administration StageMatch</h1><p>Gérez les comptes, les entreprises et les offres publiées.</p></div>
+      <button id="admin-refresh" class="secondary-button" type="button">Actualiser</button>
+    </section>
+    <p id="admin-status" class="admin-status" role="status">Vérification de l’accès…</p>
+    <div id="admin-content" hidden>
+      <nav class="admin-tabs" aria-label="Sections d’administration">
+        <button class="is-active" type="button" data-admin-tab="accounts">Comptes</button>
+        <button type="button" data-admin-tab="organizations">Entreprises</button>
+        <button type="button" data-admin-tab="universities">Universités</button>
+        <button type="button" data-admin-tab="offers">Offres</button>
+        <button type="button" data-admin-tab="applications">Candidatures & CV</button>
+      </nav>
+      <section class="admin-panel is-active" data-admin-panel="accounts">
+        <div class="admin-panel-heading"><div><h2>Comptes utilisateurs</h2><p>Informations des étudiants, entreprises et universités.</p></div><span id="account-count" class="admin-count">0</span></div>
+        <div class="admin-table-wrap"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Profil</th><th>Établissement / organisation</th><th>Études / service</th><th>Inscription</th><th>E-mail confirmé</th></tr></thead><tbody id="accounts-body"></tbody></table></div>
+      </section>
+      <section class="admin-panel" data-admin-panel="organizations" hidden>
+        <div class="admin-panel-heading"><div><h2>Entreprises et organisations</h2><p>Ajoutez une fiche entreprise qui pourra être liée à des offres.</p></div></div>
+        <form id="organization-form" class="admin-form">
+          <label>Nom de l’entreprise<input name="name" required maxlength="180" placeholder="Ex. Novalab"></label>
+          <label>Secteur<input name="detail" maxlength="200" placeholder="Ex. Technologie"></label>
+          <button class="primary-button" type="submit">Ajouter l’entreprise</button>
+        </form>
+        <p id="organization-message" class="admin-form-message" role="status" hidden></p>
+        <div class="admin-table-wrap"><table><thead><tr><th>Organisation</th><th>Type</th><th>Secteur / service</th><th>Créée le</th><th>Action</th></tr></thead><tbody id="organizations-body"></tbody></table></div>
+      </section>
+      <section class="admin-panel" data-admin-panel="universities" hidden>
+        <div class="admin-panel-heading"><div><h2>Universités</h2><p>Les établissements apparaissent ici lorsqu’un compte université est créé.</p></div><span id="university-count" class="admin-count">0</span></div>
+        <div class="admin-table-wrap"><table><thead><tr><th>Établissement</th><th>Compte responsable</th><th>Service / département</th><th>Créée le</th></tr></thead><tbody id="universities-body"></tbody></table></div>
+      </section>
+      <section class="admin-panel" data-admin-panel="offers" hidden>
+        <div class="admin-panel-heading"><div><h2>Offres de stage</h2><p>Une offre publiée devient visible dans l’espace étudiant.</p></div></div>
+        <form id="offer-form" class="admin-form admin-offer-form">
+          <label>Entreprise<select name="organization" required><option value="">Choisir une entreprise</option></select></label>
+          <label>Titre du stage<input name="title" required maxlength="180" placeholder="Ex. Stage développeur web"></label>
+          <label>Domaine<input name="domain" placeholder="Ex. Technologie"></label>
+          <label>Lieu<input name="location" placeholder="Ex. Tunis"></label>
+          <label>Mode<select name="work_mode"><option value="">Non précisé</option><option value="sur_site">Sur site</option><option value="hybride">Hybride</option><option value="distance">À distance</option></select></label>
+          <label>Durée (mois)<input name="duration" type="number" min="1" max="36" placeholder="3"></label>
+          <label>Compétences (séparées par des virgules)<input name="skills" placeholder="HTML, CSS, JavaScript"></label>
+          <label>Date limite<input name="deadline" type="date"></label>
+          <label class="admin-span-all">Description<textarea name="description" required rows="4" placeholder="Décrivez les missions et le profil recherché."></textarea></label>
+          <label>Publication<select name="status"><option value="published">Publier maintenant</option><option value="draft">Garder en brouillon</option></select></label>
+          <button class="primary-button" type="submit">Créer l’offre</button>
+        </form>
+        <p id="offer-message" class="admin-form-message" role="status" hidden></p>
+        <div class="admin-table-wrap"><table><thead><tr><th>Offre</th><th>Entreprise</th><th>Domaine</th><th>Lieu</th><th>État</th><th>Créée le</th><th>Action</th></tr></thead><tbody id="offers-body"></tbody></table></div>
+      </section>
+      <section class="admin-panel" data-admin-panel="applications" hidden>
+        <div class="admin-panel-heading"><div><h2>Candidatures et CV</h2><p>Accès privé aux messages et aux CV joints aux candidatures.</p></div></div>
+        <div class="admin-table-wrap"><table><thead><tr><th>Étudiant</th><th>E-mail</th><th>Offre</th><th>Entreprise</th><th>État</th><th>Message</th><th>CV</th><th>Date</th></tr></thead><tbody id="applications-body"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
