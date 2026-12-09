@@ -292,9 +292,6 @@
         finally { submit.disabled = false; }
       });
       if (document.body.dataset.space === 'university') {
-        document.querySelectorAll('#student-table tbody, .partner-strip').forEach(node => node.replaceChildren());
-        document.querySelectorAll('.stat-value').forEach(node => { node.textContent = '—'; });
-        document.querySelectorAll('.stat-note').forEach(node => { node.textContent = 'Aucune donnée associée disponible'; });
         document.querySelectorAll('#invite-student, #partner-info').forEach(node => { node.disabled = true; node.title = 'Cette fonction nécessite une association explicite et un consentement.'; });
       }
       if (document.body.dataset.space === 'company') {
