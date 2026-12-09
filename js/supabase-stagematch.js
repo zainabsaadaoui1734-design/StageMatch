@@ -71,12 +71,10 @@
     addFilterOptions('#sector-filter', data.map(offer => offer.domain), 'Tous les domaines');
     addFilterOptions('#location-filter', data.map(offer => offer.location), 'Tous les lieux');
     if (!data.length) {
-      grid.replaceChildren();
-      if (counter) counter.textContent = '0 offre';
-      if (empty) { empty.hidden = false; empty.textContent = 'Aucune offre publiée pour le moment.'; }
-      return;
-    }
-    grid.innerHTML = data.map(offer => {
+  if (counter) counter.textContent = `${grid.querySelectorAll('.offer-card').length} offres`;
+  if (empty) empty.hidden = true;
+}
+    if (data.length) grid.innerHTML = data.map(offer => {
       const organizationName = offer.organization_name;
       const search = [offer.title, offer.description, offer.domain, offer.location, organizationName, ...(offer.skills || [])].filter(Boolean).join(' ').toLocaleLowerCase('fr');
       const tags = (offer.skills || []).map(skill => `<span>${escapeHtml(skill)}</span>`).join('');
@@ -85,8 +83,8 @@
         : `<a class="text-link" data-apply-offer="${escapeHtml(offer.id)}" href="connexion.html?next=${encodeURIComponent(`etudiant.html?apply=${offer.id}`)}">Se connecter pour postuler ↗</a>`;
       return `<article class="offer-card" data-offer-id="${escapeHtml(offer.id)}" data-sector="${escapeHtml(offer.domain || '')}" data-location="${escapeHtml(offer.location || '')}" data-search="${escapeHtml(search)}"><div class="offer-top"><span class="company-mark mark-orange">${escapeHtml((organizationName || 'S').slice(0, 1).toUpperCase())}</span><button type="button" class="favorite-button" aria-label="Ajouter ${escapeHtml(offer.title)} aux favoris" data-favorite="${escapeHtml(offer.id)}">♡</button></div><div class="offer-company">${escapeHtml(organizationName || 'Organisation')} · ${escapeHtml(offer.organization_sector || offer.domain || '')}</div><h3>${escapeHtml(offer.title)}</h3><p class="offer-desc">${escapeHtml(offer.description)}</p><div class="tag-row">${tags}</div><div class="offer-bottom"><span>📍 ${escapeHtml(offer.location || 'Lieu à préciser')}</span><span>${escapeHtml(durationLabel(offer.duration_months))}</span></div>${action}</article>`;
     }).join('');
-    if (counter) counter.textContent = `${data.length} offre${data.length > 1 ? 's' : ''}`;
-    if (empty) empty.hidden = true;
+    if (counter && data.length) counter.textContent = `${data.length} offre${data.length > 1 ? 's' : ''}`;
+    if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
     const filter = () => {
       const query = (document.querySelector('#offer-search')?.value || '').trim().toLocaleLowerCase('fr');
       const sector = document.querySelector('#sector-filter')?.value || 'all';
