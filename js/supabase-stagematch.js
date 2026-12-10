@@ -425,7 +425,7 @@ if (offerForm) {
     if (!offerForm.reportValidity()) return;
 
     const data = new FormData(offerForm);
-    const submitButton = offerForm.querySelector('[type="submit"]');
+    const submitButton = offerForm.querySelector('button[value="publish"]');
 
     submitButton.disabled = true;
     submitButton.textContent = 'Publication...';
