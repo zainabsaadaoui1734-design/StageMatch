@@ -160,14 +160,13 @@ if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
   }
   
   
+
 async function loadCompanyOffers() {
   const tbody = document.querySelector('#offres tbody');
   if (!tbody) return { data: [], error: null };
 
   const result = await window.StageMatch.listMyOffers();
 
-  // En cas d'erreur ou sans offres réelles,
-  // on conserve les données de démonstration du HTML.
   if (result.error || !result.data?.length) return result;
 
   tbody.replaceChildren();
@@ -208,12 +207,41 @@ async function loadCompanyOffers() {
       ? new Date(offer.created_at).toLocaleDateString('fr-FR')
       : '—';
 
-    row.append(offerCell, applicationsCell, statusCell, dateCell);
+    const actionCell = document.createElement('td');
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'delete-offer-button';
+    deleteButton.textContent = 'Supprimer';
+
+    deleteButton.addEventListener('click', async () => {
+      if (!confirm(`Voulez-vous vraiment supprimer l’offre "${offer.title}" ?`)) {
+        return;
+      }
+
+      deleteButton.disabled = true;
+      deleteButton.textContent = 'Suppression...';
+
+      const deletion = await window.StageMatch.deleteMyOffer(offer.id);
+
+      if (deletion.error) {
+        alert('Erreur : ' + deletion.error.message);
+        deleteButton.disabled = false;
+        deleteButton.textContent = 'Supprimer';
+        return;
+      }
+
+      row.remove();
+      alert('L’offre a été supprimée.');
+    });
+
+    actionCell.append(deleteButton);
+    row.append(offerCell, applicationsCell, statusCell, dateCell, actionCell);
     tbody.append(row);
   });
 
   return result;
 }
+
 
 
   window.StageMatch = {
@@ -277,6 +305,25 @@ createOffer: async ({ title, domain, location, description }) => {
     location: location.trim(),
     status: 'published'
   }).select().single();
+},
+
+deleteMyOffer: async offerId => {
+  if (!client) {
+    return { error: new Error('Supabase n’est pas configuré.') };
+  }
+
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    return { error: userError || new Error('Utilisateur non connecté.') };
+  }
+
+  return client
+    .from('offers')
+    .delete()
+    .eq('id', offerId)
+    .select('id')
+    .single();
 },
 
     listTrainings: async () => {
