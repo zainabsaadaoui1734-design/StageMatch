@@ -159,72 +159,62 @@ if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
     }
   }
   
-  async function loadCompanyOffers() {
-    const tbody = document.querySelector('#offres tbody');
-    if (!tbody) return;
+  
+async function loadCompanyOffers() {
+  const tbody = document.querySelector('#offres tbody');
+  if (!tbody) return { data: [], error: null };
 
-    const { data, error } = await window.StageMatch.listMyOffers();
+  const result = await window.StageMatch.listMyOffers();
 
-    tbody.replaceChildren();
+  // En cas d'erreur ou sans offres réelles,
+  // on conserve les données de démonstration du HTML.
+  if (result.error || !result.data?.length) return result;
 
-    if (error) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 4;
-      cell.textContent = 'Impossible de charger vos offres : ' + error.message;
-      row.append(cell);
-      tbody.append(row);
-      return;
-    }
+  tbody.replaceChildren();
 
-    if (!data.length) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 4;
-      cell.textContent = 'Vous n’avez pas encore publié d’offre.';
-      row.append(cell);
-      tbody.append(row);
-      return;
-    }
+  result.data.forEach(offer => {
+    const row = document.createElement('tr');
 
-    data.forEach(offer => {
-      const row = document.createElement('tr');
+    const offerCell = document.createElement('td');
+    const title = document.createElement('span');
+    title.className = 'table-title';
+    title.textContent = offer.title;
 
-      const offerCell = document.createElement('td');
-      const title = document.createElement('span');
-      title.className = 'table-title';
-      title.textContent = offer.title;
+    const subtitle = document.createElement('span');
+    subtitle.className = 'table-sub';
+    subtitle.textContent = offer.domain || 'Stage';
+    offerCell.append(title, subtitle);
 
-      const subtitle = document.createElement('span');
-      subtitle.className = 'table-sub';
-      subtitle.textContent = offer.domain || 'Stage';
+    const applicationsCell = document.createElement('td');
+    applicationsCell.textContent =
+      `${(offer.applications || []).length} candidature(s)`;
 
-      offerCell.append(title, subtitle);
+    const statusCell = document.createElement('td');
+    const status = document.createElement('span');
+    status.className = offer.status === 'published'
+      ? 'status-pill status-live'
+      : 'status-pill status-review';
 
-      const applicationsCell = document.createElement('td');
-      const applicationCount = (offer.applications || [])
-        .reduce((total, item) => total + Number(item.count || 0), 0);
-      applicationsCell.textContent = `${applicationCount} candidature(s)`;
+    status.textContent = offer.status === 'published'
+      ? '● Active'
+      : offer.status === 'draft'
+        ? 'Brouillon'
+        : 'Fermée';
 
-      const statusCell = document.createElement('td');
-      const status = document.createElement('span');
-      status.className = offer.status === 'published'
-        ? 'status-pill status-live'
-        : 'status-pill status-review';
-      status.textContent = offer.status === 'published'
-        ? '● Active'
-        : offer.status;
-      statusCell.append(status);
+    statusCell.append(status);
 
-      const dateCell = document.createElement('td');
-      dateCell.textContent = offer.created_at
-        ? new Date(offer.created_at).toLocaleDateString('fr-FR')
-        : '—';
+    const dateCell = document.createElement('td');
+    dateCell.textContent = offer.created_at
+      ? new Date(offer.created_at).toLocaleDateString('fr-FR')
+      : '—';
 
-      row.append(offerCell, applicationsCell, statusCell, dateCell);
-      tbody.append(row);
-    });
-  }
+    row.append(offerCell, applicationsCell, statusCell, dateCell);
+    tbody.append(row);
+  });
+
+  return result;
+}
+
 
   window.StageMatch = {
     ready, client, profile, requireRole, safeReturnPath, isAdmin,
@@ -254,10 +244,40 @@ if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
 
       return client
         .from('offers')
-        .select('id,title,domain,location,status,created_at,applications(count)')
+        .select('id,title,domain,location,status,created_at,applications(id,status)')
         .eq('organization_id', organization.id)
         .order('created_at', { ascending: false });
     },
+
+createOffer: async ({ title, domain, location, description }) => {
+  if (!client) {
+    return { data: null, error: new Error('Supabase n’est pas configuré.') };
+  }
+
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    return { data: null, error: userError || new Error('Connectez-vous avant de publier.') };
+  }
+
+  const { data: organization, error: orgError } = await client
+    .from('organizations')
+    .select('id')
+    .eq('owner_id', user.id)
+    .eq('organization_type', 'entreprise')
+    .single();
+
+  if (orgError) return { data: null, error: orgError };
+
+  return client.from('offers').insert({
+    organization_id: organization.id,
+    title: title.trim(),
+    description: description.trim(),
+    domain: domain,
+    location: location.trim(),
+    status: 'published'
+  }).select().single();
+},
 
     listTrainings: async () => {
       if (!client) return { data: [], error: new Error('Supabase n’est pas configuré.') };
@@ -386,36 +406,108 @@ if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
         document.querySelectorAll('#invite-student, #partner-info').forEach(node => { node.disabled = true; node.title = 'Cette fonction nécessite une association explicite et un consentement.'; });
       }
       
-      if (document.body.dataset.space === 'company') {
-        document.querySelectorAll('.talent-grid').forEach(node => node.replaceChildren());
+      
+if (document.body.dataset.space === 'company') {
+  const result = await loadCompanyOffers();
 
-        document.querySelectorAll('.nav-count').forEach(node => {
-          node.textContent = '—';
-        });
+const offerDialog = document.querySelector('#offer-dialog');
+const offerForm = offerDialog?.querySelector('form');
 
-        document.querySelectorAll('.stat-value').forEach(node => {
-          node.textContent = '—';
-        });
+document.querySelectorAll('#new-offer, #new-offer-secondary').forEach(button => {
+  button.disabled = false;
+  button.addEventListener('click', () => offerDialog?.showModal());
+});
 
-        document.querySelectorAll('.stat-note').forEach(node => {
-          node.textContent = 'Données disponibles après raccordement';
-        });
+if (offerForm) {
+  offerForm.addEventListener('submit', async event => {
+    event.preventDefault();
 
-        await loadCompanyOffers();
+    if (!offerForm.reportValidity()) return;
 
-        document.querySelectorAll('#new-offer, #new-offer-secondary').forEach(node => {
-          node.disabled = true;
-          node.textContent = 'Gestion des offres à configurer';
-        });
+    const data = new FormData(offerForm);
+    const submitButton = offerForm.querySelector('[type="submit"]');
 
-        const heading = document.querySelector('#candidatures');
-        if (heading) {
-          heading.insertAdjacentHTML(
-            'afterbegin',
-            '<p class="data-placeholder">La gestion réelle des candidatures reçues doit encore être raccordée.</p>'
-          );
-        }
-      }
+    submitButton.disabled = true;
+    submitButton.textContent = 'Publication...';
+
+    const result = await window.StageMatch.createOffer({
+      title: data.get('title'),
+      domain: data.get('sector'),
+      location: data.get('location'),
+      description: data.get('description')
+    });
+
+    submitButton.disabled = false;
+    submitButton.textContent = 'Publier l’offre';
+
+    if (result.error) {
+      alert('Erreur lors de la publication : ' + result.error.message);
+      return;
+    }
+
+    offerDialog.close();
+    offerForm.reset();
+
+    alert('Votre offre a été publiée avec succès !');
+    location.reload();
+  });
+}
+
+
+  // Les exemples HTML restent visibles si l'entreprise
+  // n'a pas encore de données réelles.
+  if (!result.error && result.data?.length) {
+    const offers = result.data;
+
+    const activeOffers = offers.filter(
+      offer => offer.status === 'published'
+    ).length;
+
+    const totalApplications = offers.reduce(
+      (total, offer) => total + (offer.applications || []).length,
+      0
+    );
+
+    const pendingApplications = offers.reduce(
+      (total, offer) => total +
+        (offer.applications || []).filter(
+          application => application.status === 'envoyee'
+        ).length,
+      0
+    );
+
+    const stats = document.querySelectorAll('.stats-grid .stat-value');
+
+    if (stats[0]) stats[0].textContent = String(activeOffers).padStart(2, '0');
+    if (stats[1]) stats[1].textContent = String(totalApplications).padStart(2, '0');
+    if (stats[2]) stats[2].textContent = String(pendingApplications).padStart(2, '0');
+    if (stats[3]) stats[3].textContent = '—';
+
+    const notes = document.querySelectorAll('.stats-grid .stat-note');
+
+    if (notes[0]) notes[0].textContent = 'Offres publiées';
+    if (notes[1]) notes[1].textContent = 'Candidatures reçues';
+    if (notes[2]) notes[2].textContent = 'Candidatures à examiner';
+    if (notes[3]) notes[3].textContent = 'Matching automatique non activé';
+
+    const offersCount = document.querySelector(
+      '.main-nav a[href="#offres"] .nav-count'
+    );
+    const applicationsCount = document.querySelector(
+      '.main-nav a[href="#candidatures"] .nav-count'
+    );
+
+    if (offersCount) offersCount.textContent = String(offers.length);
+    if (applicationsCount) applicationsCount.textContent = String(totalApplications);
+
+    const notice = document.querySelector('.demo-notice span');
+    if (notice) {
+      notice.textContent =
+        'Les offres et chiffres affichés proviennent de votre compte. Les profils étudiants présentés restent des exemples de démonstration.';
+    }
+  }
+}
+
 
       if (document.body.dataset.space === 'student') {
         const matchPanel = document.querySelector('.match-panel');
