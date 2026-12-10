@@ -67,7 +67,7 @@ if (signupForm) {
   } else {
     document.querySelector('#signup-profile').value = key;
     document.querySelector('#signup-title').textContent = profile.title;
-    document.querySelector('#signup-subtitle').textContent = profile.subtitle;
+    document.querySelector('#signup-subtitle').textContent = profile.subtitle;F
     const extraLabel = document.querySelector('#field-extra-label');
     extraLabel.firstChild.textContent = profile.field;
     extraLabel.querySelector('input').placeholder = profile.placeholder;

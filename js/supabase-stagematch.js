@@ -84,7 +84,7 @@
       return `<article class="offer-card" data-offer-id="${escapeHtml(offer.id)}" data-sector="${escapeHtml(offer.domain || '')}" data-location="${escapeHtml(offer.location || '')}" data-search="${escapeHtml(search)}"><div class="offer-top"><span class="company-mark mark-orange">${escapeHtml((organizationName || 'S').slice(0, 1).toUpperCase())}</span><button type="button" class="favorite-button" aria-label="Ajouter ${escapeHtml(offer.title)} aux favoris" data-favorite="${escapeHtml(offer.id)}">♡</button></div><div class="offer-company">${escapeHtml(organizationName || 'Organisation')} · ${escapeHtml(offer.organization_sector || offer.domain || '')}</div><h3>${escapeHtml(offer.title)}</h3><p class="offer-desc">${escapeHtml(offer.description)}</p><div class="tag-row">${tags}</div><div class="offer-bottom"><span>📍 ${escapeHtml(offer.location || 'Lieu à préciser')}</span><span>${escapeHtml(durationLabel(offer.duration_months))}</span></div>${action}</article>`;
     }).join('');
     if (counter && data.length) counter.textContent = `${data.length} offre${data.length > 1 ? 's' : ''}`;
-    if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
+if (empty) empty.hidden = grid.querySelectorAll('.offer-card').length !== 0;
     const filter = () => {
       const query = (document.querySelector('#offer-search')?.value || '').trim().toLocaleLowerCase('fr');
       const sector = document.querySelector('#sector-filter')?.value || 'all';
@@ -158,14 +158,107 @@
       const count = document.querySelector('#favorites-result-count'); if (count) count.textContent = `${data.length} offre${data.length > 1 ? 's' : ''}`;
     }
   }
+  
+  async function loadCompanyOffers() {
+    const tbody = document.querySelector('#offres tbody');
+    if (!tbody) return;
+
+    const { data, error } = await window.StageMatch.listMyOffers();
+
+    tbody.replaceChildren();
+
+    if (error) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 4;
+      cell.textContent = 'Impossible de charger vos offres : ' + error.message;
+      row.append(cell);
+      tbody.append(row);
+      return;
+    }
+
+    if (!data.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 4;
+      cell.textContent = 'Vous n’avez pas encore publié d’offre.';
+      row.append(cell);
+      tbody.append(row);
+      return;
+    }
+
+    data.forEach(offer => {
+      const row = document.createElement('tr');
+
+      const offerCell = document.createElement('td');
+      const title = document.createElement('span');
+      title.className = 'table-title';
+      title.textContent = offer.title;
+
+      const subtitle = document.createElement('span');
+      subtitle.className = 'table-sub';
+      subtitle.textContent = offer.domain || 'Stage';
+
+      offerCell.append(title, subtitle);
+
+      const applicationsCell = document.createElement('td');
+      const applicationCount = (offer.applications || [])
+        .reduce((total, item) => total + Number(item.count || 0), 0);
+      applicationsCell.textContent = `${applicationCount} candidature(s)`;
+
+      const statusCell = document.createElement('td');
+      const status = document.createElement('span');
+      status.className = offer.status === 'published'
+        ? 'status-pill status-live'
+        : 'status-pill status-review';
+      status.textContent = offer.status === 'published'
+        ? '● Active'
+        : offer.status;
+      statusCell.append(status);
+
+      const dateCell = document.createElement('td');
+      dateCell.textContent = offer.created_at
+        ? new Date(offer.created_at).toLocaleDateString('fr-FR')
+        : '—';
+
+      row.append(offerCell, applicationsCell, statusCell, dateCell);
+      tbody.append(row);
+    });
+  }
 
   window.StageMatch = {
     ready, client, profile, requireRole, safeReturnPath, isAdmin,
     signOut: () => client ? client.auth.signOut() : Promise.resolve({ error: new Error('Supabase n’est pas configuré.') }),
+    
     listOffers: async () => {
       if (!client) return { data: [], error: new Error('Supabase n’est pas configuré.') };
       return client.from('published_offers').select('id,title,description,domain,skills,location,work_mode,duration_months,organization_name,organization_sector').order('created_at', { ascending: false });
     },
+
+    listMyOffers: async () => {
+      if (!client) return { data: [], error: new Error('Supabase n’est pas configuré.') };
+
+      const { data: { user }, error: userError } = await client.auth.getUser();
+
+      if (userError || !user) {
+        return { data: [], error: userError || new Error('Utilisateur non connecté.') };
+      }
+
+      const { data: organization, error: orgError } = await client
+        .from('organizations')
+        .select('id')
+        .eq('owner_id', user.id)
+        .single();
+
+      if (orgError) return { data: [], error: orgError };
+
+      return client
+        .from('offers')
+        .select('id,title,domain,location,status,created_at,applications(count)')
+        .eq('organization_id', organization.id)
+        .order('created_at', { ascending: false });
+    },
+
     listTrainings: async () => {
       if (!client) return { data: [], error: new Error('Supabase n’est pas configuré.') };
       return client.from('training_resources').select('id,title,provider,url,language,skills,cost_type,price_amount,currency,last_verified_at').eq('is_published', true).order('title');
@@ -292,19 +385,38 @@
       if (document.body.dataset.space === 'university') {
         document.querySelectorAll('#invite-student, #partner-info').forEach(node => { node.disabled = true; node.title = 'Cette fonction nécessite une association explicite et un consentement.'; });
       }
+      
       if (document.body.dataset.space === 'company') {
         document.querySelectorAll('.talent-grid').forEach(node => node.replaceChildren());
-        document.querySelectorAll('.nav-count').forEach(node => { node.textContent = '—'; });
-        document.querySelectorAll('.stat-value').forEach(node => { node.textContent = '—'; });
-        document.querySelectorAll('.stat-note').forEach(node => { node.textContent = 'Données disponibles après raccordement'; });
-        const companyOffers = document.querySelector('#offres tbody');
-        if (companyOffers) companyOffers.replaceChildren();
-        const offerTable = document.querySelector('#offres .table-wrap');
-        if (offerTable) offerTable.insertAdjacentHTML('afterend', '<p class="data-placeholder">Les lignes de démonstration ont été retirées. La gestion des offres reste à raccorder.</p>');
-        document.querySelectorAll('#new-offer, #new-offer-secondary').forEach(node => { node.disabled = true; node.textContent = 'Gestion des offres à configurer'; });
+
+        document.querySelectorAll('.nav-count').forEach(node => {
+          node.textContent = '—';
+        });
+
+        document.querySelectorAll('.stat-value').forEach(node => {
+          node.textContent = '—';
+        });
+
+        document.querySelectorAll('.stat-note').forEach(node => {
+          node.textContent = 'Données disponibles après raccordement';
+        });
+
+        await loadCompanyOffers();
+
+        document.querySelectorAll('#new-offer, #new-offer-secondary').forEach(node => {
+          node.disabled = true;
+          node.textContent = 'Gestion des offres à configurer';
+        });
+
         const heading = document.querySelector('#candidatures');
-        if (heading) heading.insertAdjacentHTML('afterbegin', '<p class="data-placeholder">La gestion réelle des offres et des candidatures reçues doit encore être raccordée.</p>');
+        if (heading) {
+          heading.insertAdjacentHTML(
+            'afterbegin',
+            '<p class="data-placeholder">La gestion réelle des candidatures reçues doit encore être raccordée.</p>'
+          );
+        }
       }
+
       if (document.body.dataset.space === 'student') {
         const matchPanel = document.querySelector('.match-panel');
         if (matchPanel) matchPanel.innerHTML = '<div class="data-placeholder">Le score de compatibilité apparaîtra quand votre profil et les critères d’une offre seront renseignés. Aucun score n’est calculé ici.</div>';

@@ -1,0 +1,18 @@
+# StageMatch
+
+> StageMatch est une plateforme tunisienne qui facilite la mise en relation entre les étudiants et les entreprises pour les stages.
+
+## Présentation
+
+StageMatch aide les étudiants à découvrir des opportunités de stage et permet aux entreprises de publier leurs offres.
+
+## Site officiel
+
+- https://stagematchtn.vercel.app/
+
+## Pages principales
+
+- Accueil : https://stagematchtn.vercel.app/
+- Offres : https://stagematchtn.vercel.app/offres.html
+- Espace étudiant : https://stagematchtn.vercel.app/etudiant.html
+- Espace entreprise : https://stagematchtn.vercel.app/entreprise.html
